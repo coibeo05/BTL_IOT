@@ -1,0 +1,52 @@
+services:
+  mosquitto:
+    image: eclipse-mosquitto:2
+    container_name: twin_mqtt_broker
+    restart: unless-stopped
+    ports:
+      - "1883:1883"
+    volumes:
+      - ./mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - mosquitto_data:/mosquitto/data
+    networks:
+      - twin_net
+
+  backend:
+    build: ./backend
+    container_name: twin_backend_service
+    restart: unless-stopped
+    ports:
+      - "5000:5000"
+    environment:
+      - PORT=5000
+      # Mặc định dùng Broker công cộng HiveMQ để không phụ thuộc IP LAN tĩnh khi đổi Wi-Fi.
+      # Nếu demo offline hoàn toàn trong mạng LAN nội bộ, đổi thành: mqtt://mosquitto:1883
+      - MQTT_BROKER_URL=mqtt://broker.hivemq.com:1883
+      - MQTT_TOPIC_PREFIX=smarthome/dt_10_1
+      - DB_PATH=/app/data/smarthome.db
+      - JWT_SECRET=smarthome_dt_10_1_secret_2026
+    volumes:
+      - sqlite_data:/app/data
+    depends_on:
+      - mosquitto
+    networks:
+      - twin_net
+
+  frontend:
+    build: ./frontend
+    container_name: twin_3d_frontend
+    restart: unless-stopped
+    ports:
+      - "3001:80"
+    depends_on:
+      - backend
+    networks:
+      - twin_net
+
+volumes:
+  mosquitto_data:
+  sqlite_data:
+
+networks:
+  twin_net:
+    driver: bridge

@@ -1,0 +1,9 @@
+{
+  "appId": "com.smarthome.digitaltwin",
+  "appName": "Smart Home 3D Twin",
+  "webDir": "dist",
+  "server": {
+    "androidScheme": "http",
+    "cleartext": true
+  }
+}
